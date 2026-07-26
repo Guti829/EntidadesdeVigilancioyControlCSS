@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA DE CONTROL Y VISITAS - COMERCIALIZADORA DE SERVICIOS DE SUCRE S.A.S.</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a',
+                            600: '#15803d',
+                            700: '#166534',
+                            800: '#114022',
+                            900: '#062d14',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col bg-slate-100 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- CSS Logo & Brand Title -->
+                <div class="flex items-center space-x-3">
+                    <div class="h-10 px-2 bg-white rounded-lg flex items-center justify-center shadow-sm border border-slate-200">
+                        <!-- CSS Official Logo SVG representation -->
+                        <svg class="h-8" viewBox="0 0 180 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="25" cy="22" r="16" fill="#1b3e6e"/>
+                            <text x="25" y="29" font-family="Georgia, serif" font-weight="bold" font-size="22" fill="#ffffff" text-anchor="middle">C</text>
+                            
+                            <circle cx="60" cy="22" r="16" fill="#1b3e6e"/>
+                            <text x="60" y="29" font-family="Georgia, serif" font-weight="bold" font-size="22" fill="#ffffff" text-anchor="middle">S</text>
+                            
+                            <circle cx="95" cy="22" r="16" fill="#1b3e6e"/>
+                            <text x="95" y="29" font-family="Georgia, serif" font-weight="bold" font-size="22" fill="#ffffff" text-anchor="middle">S</text>
+                            
+                            <text x="60" y="47" font-family="Georgia, serif" font-weight="bold" font-size="8.5" fill="#1b3e6e" text-anchor="middle">Comercializadora de</text>
+                            <text x="60" y="56" font-family="Georgia, serif" font-weight="bold" font-size="8.5" fill="#1b3e6e" text-anchor="middle">Servicios de Sucre SAS</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold leading-tight tracking-wide text-white">
+                            Comercializadora de Servicios de Sucre S.A.S.
+                        </h1>
+                        <p class="text-xs text-emerald-400 font-medium">Portal Integrado de Entes de Control y Protocolos de Visitas</p>
+                    </div>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="flex items-center space-x-3">
+                    <button onclick="openNewVisitModal()" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="hidden sm:inline">Registrar Visita</span>
+                    </button>
+                    <button onclick="exportVisitReport()" class="inline-flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition-all">
+                        <i class="fa-solid fa-file-export text-emerald-400"></i>
+                        <span class="hidden md:inline">Exportar Informe</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Top Metrics & Quick Overview -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Metric 1 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Entidades</p>
+                    <h3 class="text-2xl font-bold text-slate-800 mt-1" id="stat-total-entities">10</h3>
+                    <span class="text-xs text-emerald-600 font-medium flex items-center mt-1">
+                        <i class="fa-solid fa-circle-check mr-1"></i> Vigentes y Monitoreadas
+                    </span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
+                    <i class="fa-solid fa-building-columns text-xl"></i>
+                </div>
+            </div>
+
+            <!-- Metric 2 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Superintendencias y Min.</p>
+                    <h3 class="text-2xl font-bold text-slate-800 mt-1">4</h3>
+                    <span class="text-xs text-blue-600 font-medium flex items-center mt-1">
+                        <i class="fa-solid fa-scale-balanced mr-1"></i> Control Estatal
+                    </span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                    <i class="fa-solid fa-landmark text-xl"></i>
+                </div>
+            </div>
+
+            <!-- Metric 3 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Entes JSA & Operadores</p>
+                    <h3 class="text-2xl font-bold text-slate-800 mt-1">6</h3>
+                    <span class="text-xs text-amber-600 font-medium flex items-center mt-1">
+                        <i class="fa-solid fa-dice mr-1"></i> Concesión & Contratos
+                    </span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+                    <i class="fa-solid fa-ticket text-xl"></i>
+                </div>
+            </div>
+
+            <!-- Metric 4 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Visitas Registradas</p>
+                    <h3 class="text-2xl font-bold text-emerald-600 mt-1" id="stat-total-visits">0</h3>
+                    <span class="text-xs text-slate-500 font-medium flex items-center mt-1">
+                        <i class="fa-solid fa-clock-rotate-left mr-1"></i> Con Checklist adjunto
+                    </span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                    <i class="fa-solid fa-clipboard-check text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs & Search Controls -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            
+            <!-- Category Tabs -->
+            <div class="flex items-center space-x-1 overflow-x-auto custom-scrollbar pb-1 md:pb-0" id="filter-tabs">
+                <button onclick="filterEntities('all')" data-tab="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow-sm">
+                    Todas las Entidades (10)
+                </button>
+                <button onclick="filterEntities('estatal')" data-tab="estatal" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                    Entes Estatales (4)
+                </button>
+                <button onclick="filterEntities('territorial')" data-tab="territorial" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                    Juegos y Concesión (3)
+                </button>
+                <button onclick="filterEntities('operador')" data-tab="operador" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                    Aliados Operadores (3)
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="relative w-full md:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="search-input" onkeyup="handleSearch()" placeholder="Buscar entidad, norma o área..." 
+                       class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+            </div>
+        </div>
+
+        <!-- Main Content Split: Entity Catalog Grid & Protocol Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Entity Catalog Grid (2 Columns on lg) -->
+            <div class="lg:col-span-2 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center">
+                        <i class="fa-solid fa-sitemap text-emerald-600 mr-2"></i>
+                        Directorio de Entidades Reguladoras y Aliadas
+                    </h2>
+                    <span class="text-xs text-slate-500 font-medium">Haz clic para desplegar protocolo y subir checklist</span>
+                </div>
+
+                <!-- Grid Cards Container -->
+                <div id="entity-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Entity Cards with official logos injected via Javascript -->
+                </div>
+            </div>
+
+            <!-- Sidebar: Protocol Guide & Quick Action Panel -->
+            <div class="space-y-6">
+                
+                <!-- Protocol Summary Card -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl"></div>
+                    <div class="relative z-10">
+                        <div class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-3">
+                            <i class="fa-solid fa-route mr-1.5"></i> Protocolo General
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Protocolo Estándar de Recepción</h3>
+                        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                            Secuencia obligatoria que todo colaborador debe seguir ante el arribo de auditores o delegados oficializados.
+                        </p>
+
+                        <!-- Accordion steps -->
+                        <div class="space-y-2 text-xs">
+                            <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-start space-x-2">
+                                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">1</span>
+                                <div>
+                                    <strong class="text-slate-200 block">Identificación en Recepción</strong>
+                                    <span class="text-slate-400 text-[11px]">Solicitar carnet oficial y cédula de los funcionarios antes de dar ingreso.</span>
+                                </div>
+                            </div>
+
+                            <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-start space-x-2">
+                                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">2</span>
+                                <div>
+                                    <strong class="text-slate-200 block">Notificación Inmediata</strong>
+                                    <span class="text-slate-400 text-[11px]">Informar al proceso Jurídico u Oficial de Cumplimiento.</span>
+                                </div>
+                            </div>
+
+                            <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-start space-x-2">
+                                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">3</span>
+                                <div>
+                                    <strong class="text-slate-200 block">Redirección / Asignación</strong>
+                                    <span class="text-slate-400 text-[11px]">Conducir a Sala de Juntas o Punto de Atención asignado con el líder responsable.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Responsibilities Widget -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center">
+                        <i class="fa-solid fa-user-shield text-emerald-600 mr-2"></i> Atendido según Entidad
+                    </h3>
+                    <div class="space-y-3 text-xs">
+                        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+                            <span class="font-medium text-slate-700">Supervisor de Contrato</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-[11px]">4 Entidades</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+                            <span class="font-medium text-slate-700">Cumplimiento & Jurídico</span>
+                            <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold text-[11px]">4 Entidades</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+                            <span class="font-medium text-slate-700">Cumplimiento, Financiero & Jurídico</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[11px]">1 Entidad</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+                            <span class="font-medium text-slate-700">Cumplimiento & Jefe JSA</span>
+                            <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold text-[11px]">2 Entidades</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Distribution Chart Widget -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center">
+                        <i class="fa-solid fa-chart-pie text-emerald-600 mr-2"></i> Distribución de Inspección
+                    </h3>
+                    <div class="h-48 relative">
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Visit Tracking & Checklists History Section -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800 flex items-center">
+                        <i class="fa-solid fa-list-check text-emerald-600 mr-2"></i>
+                        Módulo de Seguimiento y Checklists Cargados
+                    </h2>
+                    <p class="text-xs text-slate-500">Histórico de inspecciones, soporte de actas e informes cargados</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="openNewVisitModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-all border border-emerald-200">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Cargar Checklist
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                            <th class="py-3 px-4">Fecha</th>
+                            <th class="py-3 px-4">Entidad Requisitante</th>
+                            <th class="py-3 px-4">Lugar</th>
+                            <th class="py-3 px-4">Atendido Por</th>
+                            <th class="py-3 px-4">Estado</th>
+                            <th class="py-3 px-4">Soporte Checklist</th>
+                            <th class="py-3 px-4 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="visits-table-body" class="divide-y divide-slate-100 text-xs text-slate-700">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty state -->
+            <div id="visits-empty-state" class="py-12 text-center text-slate-400">
+                <i class="fa-solid fa-folder-open text-4xl mb-2 text-slate-300"></i>
+                <p class="text-xs font-medium text-slate-500">No se han registrado visitas aún en el sistema.</p>
+                <button onclick="openNewVisitModal()" class="mt-3 text-xs text-emerald-600 font-semibold hover:underline">
+                    + Registrar la primera visita
+                </button>
+            </div>
+        </section>
+
+        <!-- PROMINENT BOTTOM BRANDING: OFICIAL DE CUMPLIMIENTO -->
+        <div class="bg-gradient-to-r from-emerald-900 via-slate-900 to-emerald-950 text-white rounded-2xl p-6 shadow-md border border-emerald-600/30 flex flex-col md:flex-row items-center justify-between gap-4 my-6">
+            <div class="flex items-center space-x-4">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shadow-inner flex-shrink-0">
+                    <i class="fa-solid fa-user-shield text-2xl"></i>
+                </div>
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500 text-slate-950 mb-1">
+                        OFICIALÍA DE CUMPLIMIENTO
+                    </span>
+                    <h3 class="text-lg font-extrabold text-white tracking-wide">
+                        DISEÑADO Y SEGUIMIENTO POR EL OFICIAL DE CUMPLIMIENTO
+                    </h3>
+                    <p class="text-xs text-slate-300 mt-0.5">
+                        Comercializadora de Servicios de Sucre S.A.S. &bull; Sistema Integrado de Control, Gestión de Riesgos y Cumplimiento Normativo
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 text-xs bg-slate-800/80 px-4 py-2.5 rounded-xl border border-slate-700/80 text-emerald-300 font-semibold flex-shrink-0">
+                <i class="fa-solid fa-certificate text-base"></i>
+                <span>Supervisión & Control Vigente</span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer with Compliance Officer Signature -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-6 text-slate-400 text-xs mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div class="flex items-center space-x-3 bg-slate-800/90 px-4 py-2 rounded-xl border border-slate-700/60 shadow-inner">
+                <i class="fa-solid fa-shield-halved text-emerald-400 text-base"></i>
+                <div>
+                    <p class="font-bold text-slate-200 uppercase text-[11px] tracking-wide">
+                        DISEÑADO Y SEGUIMIENTO POR EL OFICIAL DE CUMPLIMIENTO
+                    </p>
+                    <p class="text-[10px] text-slate-400">Área de Gestión de Riesgos, Control Interno y Normativa</p>
+                </div>
+            </div>
+            <p class="text-slate-400 text-[11px]">
+                Comercializadora de Servicios de Sucre S.A.S. &copy; Todos los derechos reservados
+            </p>
+        </div>
+    </footer>
+
+    <!-- ENTITY DETAIL & CHECKLIST MODAL -->
+    <div id="entity-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200 animate-fade-in my-auto max-h-[90vh] flex flex-col">
+            
+            <!-- Modal Header -->
+            <div id="modal-header-bg" class="p-5 bg-slate-900 text-white flex items-start justify-between relative">
+                <div class="flex items-center space-x-3.5">
+                    <div id="modal-logo-box" class="w-16 h-16 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-md flex-shrink-0">
+                        <!-- Dynamic Logo SVG -->
+                    </div>
+                    <div>
+                        <span id="modal-badge-category" class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-1">
+                            Entidad
+                        </span>
+                        <h2 id="modal-title" class="text-lg font-bold text-white leading-tight">Nombre Entidad</h2>
+                        <p id="modal-subtitle" class="text-xs text-slate-300">Descripción breve</p>
+                    </div>
+                </div>
+                <button onclick="closeEntityModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-white/10 transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="p-6 overflow-y-auto custom-scrollbar space-y-6 flex-1 text-slate-700 text-xs sm:text-sm">
+                
+                <!-- Why they monitor us -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center">
+                        <i class="fa-solid fa-circle-info text-emerald-600 mr-2 text-sm"></i>
+                        ¿Por qué realiza visitas a Comercializadora de Servicios de Sucre S.A.S.?
+                    </h3>
+                    <p id="modal-why-text" class="text-slate-700 leading-relaxed font-medium">
+                        <!-- Dynamic -->
+                    </p>
+                    <div id="modal-products-container" class="mt-3 hidden">
+                        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Juegos y productos regulados/operados:</p>
+                        <div id="modal-products-list" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Roles and Location Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+                        <span class="text-[11px] font-bold uppercase text-slate-400 block mb-1">¿Quién Atiende la Visita?</span>
+                        <div id="modal-attended-by" class="font-semibold text-slate-800 flex items-center">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+                        <span class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Lugar de Atención</span>
+                        <div id="modal-location" class="font-semibold text-slate-800 flex items-center">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Protocol Timeline -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center">
+                        <i class="fa-solid fa-clipboard-list text-emerald-600 mr-2 text-sm"></i>
+                        Protocolo Específico de Atención de Visita
+                    </h3>
+                    <div id="modal-protocol-steps" class="space-y-2">
+                        <!-- Dynamic steps -->
+                    </div>
+                </div>
+
+                <!-- Embedded Upload & Checklist Tool -->
+                <div class="border-t border-slate-200 pt-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center">
+                                <i class="fa-solid fa-file-circle-check text-emerald-600 mr-2"></i>
+                                Cargar Checklist de Visita para esta Entidad
+                            </h3>
+                            <p class="text-xs text-slate-500">Adjunte la lista de chequeo o el acta de inspección para registrar el seguimiento</p>
+                        </div>
+                    </div>
+
+                    <form id="entity-upload-form" onsubmit="handleDirectEntityUpload(event)" class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <input type="hidden" id="form-entity-id" value="">
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Fecha de Visita</label>
+                                <input type="date" id="form-visit-date" required class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Ubicación de Atención</label>
+                                <select id="form-visit-location" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Sala de Juntas">Sala de Juntas (Sede Adm.)</option>
+                                    <option value="Punto de Atención">Punto de Atención</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Estado de la Visita</label>
+                            <select id="form-visit-status" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                                <option value="Conforme">Completada - Conforme (Sin hallazgos)</option>
+                                <option value="Con Observaciones">Completada - Con Observaciones</option>
+                                <option value="En Curso">En Curso / Auditando</option>
+                                <option value="Programada">Programada / Pendiente</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Adjuntar Archivo Checklist / Acta (PDF, Docx, JPG)</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="file" id="form-visit-file" required accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-100 file:text-emerald-700 hover:file:bg-emerald-200">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Observaciones o Compromisos</label>
+                            <textarea id="form-visit-notes" rows="2" placeholder="Describa brevemente los hallazgos o compromisos suscritos..." class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button type="button" onclick="closeEntityModal()" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg">Cancelar</button>
+                            <button type="submit" class="px-4 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-sm">
+                                <i class="fa-solid fa-save mr-1"></i> Guardar Registro
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+                <span class="flex items-center gap-1.5 font-semibold text-slate-800">
+                    <i class="fa-solid fa-user-shield text-emerald-600"></i>
+                    DISEÑADO Y SEGUIMIENTO POR EL OFICIAL DE CUMPLIMIENTO
+                </span>
+                <button onclick="closeEntityModal()" class="px-4 py-1.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-700">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW VISIT GENERAL MODAL -->
+    <div id="new-visit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-slate-200 animate-fade-in">
+            <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-sm flex items-center">
+                    <i class="fa-solid fa-folder-plus text-emerald-400 mr-2"></i>
+                    Registrar Visita de Control
+                </h3>
+                <button onclick="closeNewVisitModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleGeneralVisitUpload(event)" class="p-5 space-y-4 text-xs">
+                <div>
+                    <label class="block font-semibold uppercase text-slate-600 mb-1">Seleccionar Entidad / Operador</label>
+                    <select id="gen-visit-entity" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold uppercase text-slate-600 mb-1">Fecha</label>
+                        <input type="date" id="gen-visit-date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold uppercase text-slate-600 mb-1">Lugar de Atención</label>
+                        <select id="gen-visit-location" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                            <option value="Sala de Juntas">Sala de Juntas</option>
+                            <option value="Puntos de Atención">Puntos de Atención</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold uppercase text-slate-600 mb-1">Atendido Por</label>
+                    <input type="text" id="gen-visit-attended" placeholder="Ej. Supervisor de Contrato / Oficial Cumplimiento" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block font-semibold uppercase text-slate-600 mb-1">Estado Visita</label>
+                    <select id="gen-visit-status" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                        <option value="Conforme">Completada - Conforme</option>
+                        <option value="Con Observaciones">Completada - Con Observaciones</option>
+                        <option value="En Curso">En Curso</option>
+                        <option value="Programada">Programada</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold uppercase text-slate-600 mb-1">Archivo Checklist / Acta</label>
+                    <input type="file" id="gen-visit-file" required accept=".pdf,.docx,.doc,.jpg,.png" class="w-full text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-100 file:text-emerald-700">
+                </div>
+                <div>
+                    <label class="block font-semibold uppercase text-slate-600 mb-1">Notas / Observaciones</label>
+                    <textarea id="gen-visit-notes" rows="2" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500" placeholder="Detalles de la atención..."></textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2 border-t">
+                    <button type="button" onclick="closeNewVisitModal()" class="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg">Guardar Registro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <script>
+        // Data Structure for Control Entities & Companies with accurate SVG Logos
+        const entitiesData = [
+            {
+                id: "supersalud",
+                name: "SuperSalud",
+                fullName: "Superintendencia Nacional de Salud",
+                category: "estatal",
+                typeLabel: "Ente Estatal Regulador",
+                badgeColor: "bg-teal-100 text-teal-800 border-teal-200",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(60, 5) scale(0.8)">
+                            <path d="M40 0 C25 15 15 30 15 50 C15 70 25 80 40 90 C55 80 65 70 65 50 C65 30 55 15 40 0 Z" fill="#2ebfa5" opacity="0.2"/>
+                            <path d="M40 8 L40 82 M20 45 L60 45" stroke="#2ebfa5" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="40" cy="45" r="10" stroke="#2ebfa5" stroke-width="3" fill="none"/>
+                        </g>
+                        <text x="100" y="95" font-family="'Inter', sans-serif" font-weight="800" font-size="28" fill="#20b2aa" text-anchor="middle">Supersalud</text>
+                        <rect x="50" y="105" width="33" height="6" fill="#fcd116"/>
+                        <rect x="83" y="105" width="33" height="6" fill="#003893"/>
+                        <rect x="116" y="105" width="34" height="6" fill="#ce1126"/>
+                    </svg>
+                `,
+                whyText: "Vigila lo relacionado con los juegos de suerte y azar, especialmente lo derivado de la concesión de apuestas permanentes (chance) y el oportuno giro de recursos con destino al sector salud.",
+                attendedBy: "Súperservicios de Nariño S.A.S. a través del Supervisor del contrato",
+                attendedBadges: ["Supervisor de Contrato"],
+                location: "Sala de Juntas o Puntos de Atención",
+                protocolAdmin: "Recepción solicita identificación oficial de los funcionarios antes de dejar ingresar. Notifica al Proceso Jurídico o al Oficial de Cumplimiento, quienes a su vez redirigen al Supervisor del Contrato.",
+                protocolPoint: "En Puntos de Atención: el auxiliar, asesor o líder notifica al Oficial de Cumplimiento o Proceso Jurídico para validar la identidad de los funcionarios y luego redirigir la visita al Supervisor del Contrato.",
+                tags: ["Salud", "Apuestas Permanentes", "Concesión"]
+            },
+            {
+                id: "supersociedades",
+                name: "SuperSociedades",
+                fullName: "Superintendencia de Sociedades",
+                category: "estatal",
+                typeLabel: "Inspección Directa",
+                badgeColor: "bg-blue-100 text-blue-800 border-blue-200",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="40" r="32" stroke="#002d72" stroke-width="8" fill="none"/>
+                        <path d="M80 50 C80 32 120 48 120 30" stroke="#002d72" stroke-width="9" stroke-linecap="round" fill="none"/>
+                        <text x="100" y="92" font-family="'Inter', sans-serif" font-weight="800" font-size="16" fill="#002d72" text-anchor="middle">Superintendencia</text>
+                        <text x="100" y="110" font-family="'Inter', sans-serif" font-weight="800" font-size="18" fill="#002d72" text-anchor="middle">de Sociedades</text>
+                    </svg>
+                `,
+                whyText: "Los topes de ingresos y activos catalogan a la empresa como entidad en inspección. Al no ser vigilados de forma directa por otra superintendencia en materia societaria general, esta entidad nos inspecciona de forma directa.",
+                attendedBy: "Cumplimiento, Financiero y Jurídico",
+                attendedBadges: ["Cumplimiento", "Financiero", "Jurídico"],
+                location: "Sala de Juntas",
+                protocolAdmin: "Recepción solicita identificación oficial antes de dar ingreso. Notifica al Proceso Jurídico o al Oficial de Cumplimiento, quienes a su vez informan a Financiero para dar atención conjunta a la visita.",
+                protocolPoint: "Atención centralizada principalmente en Sede Administrativa (Sala de Juntas).",
+                tags: ["Societario", "Topes de Activos", "Inspección Directa"]
+            },
+            {
+                id: "sic",
+                name: "Superintendencia de Industria y Comercio (SIC)",
+                fullName: "Superintendencia de Industria y Comercio",
+                category: "estatal",
+                typeLabel: "Protección al Consumidor & Datos",
+                badgeColor: "bg-orange-100 text-orange-800 border-orange-200",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(60, 0)">
+                            <circle cx="40" cy="40" r="38" fill="#ff9900"/>
+                            <path d="M40 2 C60 2 78 18 78 40 C78 62 60 78 40 78 C50 62 50 18 40 2 Z" fill="#ffffff"/>
+                            <rect x="26" y="24" width="12" height="38" fill="#ffffff" rx="2"/>
+                            <circle cx="32" cy="14" r="6" fill="#ffffff"/>
+                        </g>
+                        <text x="100" y="94" font-family="'Inter', sans-serif" font-weight="800" font-size="15" fill="#1b1464" text-anchor="middle">Industria y Comercio</text>
+                        <text x="100" y="110" font-family="'Inter', sans-serif" font-weight="700" font-size="11" fill="#1b1464" tracking="2" text-anchor="middle">SUPERINTENDENCIA</text>
+                    </svg>
+                `,
+                whyText: "Esta entidad vigila el cumplimiento normativo en materia de derechos del consumidor, régimen de libre competencia y protección de datos personales (Habeas Data).",
+                attendedBy: "Cumplimiento y Jurídico",
+                attendedBadges: ["Cumplimiento", "Jurídico"],
+                location: "Sala de Juntas o Puntos de Atención",
+                protocolAdmin: "Recepción solicita identificación oficial. Notifica a Proceso Jurídico o al Oficial de Cumplimiento quienes proceden a dar atención directa a la visita.",
+                protocolPoint: "Auxiliar/Asesor o líder notifica al Oficial de Cumplimiento o Proceso Jurídico para validar la identidad de los funcionarios y luego proceder a dar atención a la visita.",
+                tags: ["Datos Personales", "Habeas Data", "Derechos del Consumidor"]
+            },
+            {
+                id: "mintic",
+                name: "MinTIC",
+                fullName: "Ministerio de Tecnologías de la Información y las Comunicaciones",
+                category: "estatal",
+                typeLabel: "Cumplimiento Contractual Giros",
+                badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M100 5 C85 20 85 35 100 48 C115 35 115 20 100 5 Z" stroke="#e6a100" stroke-width="2.5" fill="none"/>
+                        <circle cx="100" cy="22" r="5" stroke="#e6a100" stroke-width="2" fill="none"/>
+                        <text x="100" y="86" font-family="'Inter', sans-serif" font-weight="900" font-size="34" fill="#f39c12" text-anchor="middle">TIC</text>
+                        <rect x="50" y="98" width="33" height="5" fill="#fcd116"/>
+                        <rect x="83" y="98" width="33" height="5" fill="#003893"/>
+                        <rect x="116" y="98" width="34" height="5" fill="#ce1126"/>
+                    </svg>
+                `,
+                whyText: "Vigila el cumplimiento contractual y reglamentario en materia de servicios postales de pago y giros nacionales.",
+                attendedBy: "Cumplimiento y Jurídico",
+                attendedBadges: ["Cumplimiento", "Jurídico"],
+                location: "Sala de Juntas o Puntos de Atención",
+                protocolAdmin: "Recepción solicita identificación oficial antes de ingresar. Notifica al Proceso Jurídico o Oficial de Cumplimiento quienes proceden a atender la visita.",
+                protocolPoint: "En Puntos de Atención: auxiliar, asesor o líder notifica a Oficial de Cumplimiento o Jurídico para validar identidad antes de proceder con la atención.",
+                tags: ["Giros Postales", "Redes de Pago", "Cumplimiento TIC"]
+            },
+            {
+                id: "emcoazar",
+                name: "EMCOAZAR",
+                fullName: "Empresa Comercial de Juegos de Suerte y Azar de Sucre",
+                category: "territorial",
+                typeLabel: "Entidad Concedente Territorial",
+                badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="60" r="52" stroke="#116b32" stroke-width="8" fill="#111111"/>
+                        <path d="M100 22 Q115 40 135 35 Q125 55 140 70 Q115 70 100 95 Q85 70 60 70 Q75 55 65 35 Q85 40 100 22 Z" fill="#00a859" stroke="#ffffff" stroke-width="1.5"/>
+                        <circle cx="100" cy="55" r="14" fill="#f39c12"/>
+                        <text x="100" y="102" font-family="'Inter', sans-serif" font-weight="900" font-size="11" fill="#ffffff" text-anchor="middle">EMCOAZAR</text>
+                    </svg>
+                `,
+                whyText: "Vigila lo relacionado con los juegos de suerte y azar, especialmente lo derivado de la concesión de apuestas permanentes como entidad concedente a nivel departamental.",
+                attendedBy: "Súperservicios de Nariño S.A.S. a través del Supervisor del contrato",
+                attendedBadges: ["Supervisor de Contrato"],
+                location: "Sala de Juntas o Puntos de Atención",
+                protocolAdmin: "Recepción pide identificar funcionarios. Notifica a Jurídico o Cumplimiento quienes redirigen la atención al Supervisor del contrato.",
+                protocolPoint: "Puntos de atención notifican a Cumplimiento/Jurídico para validar identidad y redirigen al Supervisor del contrato.",
+                tags: ["Concesión Sucre", "Chance Territorial", "Apuestas"]
+            },
+            {
+                id: "coljuegos",
+                name: "COLJUEGOS",
+                fullName: "Empresa Industrial y Comercial del Estado Administradora del Monopolio Rentístico de los Juegos de Suerte y Azar",
+                category: "territorial",
+                typeLabel: "Regulador Nacional & Digital",
+                badgeColor: "bg-indigo-100 text-indigo-800 border-indigo-200",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <text x="82" y="72" font-family="'Inter', sans-serif" font-weight="900" font-size="34" fill="#004685" text-anchor="middle">Coljue</text>
+                        <g transform="translate(132, 42)">
+                            <path d="M0 25 C5 5 25 5 25 25 C25 45 5 45 0 25 Z" fill="#fcd116"/>
+                            <path d="M5 25 C10 10 25 10 22 28 Z" fill="#003893"/>
+                            <path d="M12 25 C15 15 25 15 20 32 Z" fill="#ce1126"/>
+                        </g>
+                        <text x="175" y="72" font-family="'Inter', sans-serif" font-weight="900" font-size="34" fill="#004685" text-anchor="middle">s</text>
+                    </svg>
+                `,
+                whyText: "Coljuegos opera y administra los juegos de nivel nacional y digital. Supervisa apuestas en internet, casinos virtuales, máquinas tragamonedas, bingos físicos y juegos promocionales.",
+                attendedBy: "Cumplimiento y Jurídico",
+                attendedBadges: ["Cumplimiento", "Jurídico"],
+                location: "Sala de Juntas o Puntos de Atención",
+                products: [
+                    "Juegos en Línea: Apuestas por internet y casinos virtuales autorizados (Betplay)",
+                    "Juegos Localizados: Casinos, máquinas tragamonedas y bingos físicos",
+                    "Juegos Novedosos y Promocionales: Baloto, loterías nacionales y rifas específicas"
+                ],
+                protocolAdmin: "Recepción valida funcionarios. Notifica a Jurídico u Oficial de Cumplimiento para dar atención directa.",
+                protocolPoint: "Puntos de atención notifican a Cumplimiento/Jurídico para validación e inicio de atención.",
+                tags: ["BetPlay", "Plataforma Digital", "Supervisión Nacional"]
+            },
+            {
+                id: "cnjsa",
+                name: "CNJSA",
+                fullName: "Consejo Nacional de Juegos de Suerte y Azar",
+                category: "territorial",
+                typeLabel: "Cuerpo Colegiado Regulador",
+                badgeColor: "bg-purple-100 text-purple-800 border-purple-200",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <text x="100" y="62" font-family="'Inter', sans-serif" font-weight="900" font-size="44" fill="#000000" text-anchor="middle">CNJSA</text>
+                        <text x="100" y="88" font-family="'Inter', sans-serif" font-weight="800" font-size="9" fill="#222222" text-anchor="middle">CONSEJO NACIONAL DE JUEGOS DE SUERTE Y AZAR</text>
+                    </svg>
+                `,
+                whyText: "El CNJSA es un cuerpo colegiado que regula y vigila los juegos de nivel territorial (departamental), fijando políticas y verificando el cumplimiento operativo.",
+                attendedBy: "Súperservicios de Nariño S.A.S. a través del Supervisor del contrato",
+                attendedBadges: ["Supervisor de Contrato"],
+                location: "Sala de Juntas o Puntos de Atención",
+                products: [
+                    "Apuestas Permanentes o Chance",
+                    "Lotería Tradicional o de Billetes",
+                    "Incentivo con Cobro de Premio Inmediato (Raspa&Listo)",
+                    "Apuestas en Eventos Hípicos (Carreras de Caballos)",
+                    "Rifas Locales o Regionales"
+                ],
+                protocolAdmin: "Recepción valida identificación, notifica a Jurídico/Cumplimiento quienes canalizan con el Supervisor del Contrato.",
+                protocolPoint: "Notificación previa a Cumplimiento/Jurídico en punto para redirigir al Supervisor del Contrato.",
+                tags: ["Chance", "Raspa&Listo", "Lotería Tradicional", "Rifas"]
+            },
+            {
+                id: "onj",
+                name: "ONJ (Operador Nacional de Juegos)",
+                fullName: "Operador Nacional de Juegos",
+                category: "operador",
+                typeLabel: "Verificación Contractual",
+                badgeColor: "bg-cyan-100 text-cyan-800 border-cyan-200",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(15, 25)">
+                            <path d="M20 0 Q40 20 20 40 Q0 20 20 0 Z" fill="#003893"/>
+                            <path d="M40 20 Q40 40 20 40 Q20 20 40 20 Z" fill="#fcd116"/>
+                            <path d="M20 40 Q0 20 0 40 Q20 60 20 40 Z" fill="#ce1126"/>
+                            <path d="M20 20 Q20 40 0 20 Q0 0 20 20 Z" fill="#8e44ad"/>
+                        </g>
+                        <text x="125" y="58" font-family="'Inter', sans-serif" font-weight="900" font-size="38" fill="#003893" text-anchor="middle">ONJ</text>
+                        <text x="125" y="78" font-family="'Inter', sans-serif" font-weight="700" font-size="9" fill="#333333" text-anchor="middle">OPERADOR NACIONAL DE JUEGOS</text>
+                    </svg>
+                `,
+                whyText: "Administra el contrato que autoriza la operación de BALOTO, COLORLOTO y MILOTO. No ejercen vigilancia estatal sancionatoria; verifican el cumplimiento contractual y las condiciones operativas de dichos productos.",
+                attendedBy: "Cumplimiento y Jefe de Juegos de Suerte y Azar (JSA)",
+                attendedBadges: ["Cumplimiento", "Jefe JSA"],
+                location: "Sala de Juntas o Puntos de Atención",
+                products: ["Baloto", "ColorLoto", "MiLoto"],
+                protocolAdmin: "Recepción solicita identificación, notifica al Oficial de Cumplimiento quien atiende en conjunto con el Jefe de Juegos de Suerte y Azar (JSA).",
+                protocolPoint: "Validación de identidad por Cumplimiento/Jurídico y atención en conjunto con equipo de JSA.",
+                tags: ["Baloto", "ColorLoto", "MiLoto", "Contratación"]
+            },
+            {
+                id: "corredor",
+                name: "Corredor Empresarial S.A.",
+                fullName: "Corredor Empresarial S.A.",
+                category: "operador",
+                typeLabel: "Administrador de Red & Producto",
+                badgeColor: "bg-amber-100 text-amber-900 border-amber-300",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(10, 30)">
+                            <rect x="10" y="10" width="30" height="30" rx="6" transform="rotate(45 25 25)" fill="none" stroke="#f39c12" stroke-width="6"/>
+                        </g>
+                        <text x="125" y="52" font-family="'Inter', sans-serif" font-weight="800" font-size="16" fill="#2c3e50" text-anchor="middle">CORREDOR</text>
+                        <text x="125" y="72" font-family="'Inter', sans-serif" font-weight="800" font-size="16" fill="#2c3e50" text-anchor="middle">EMPRESARIAL</text>
+                        <text x="125" y="88" font-family="'Inter', sans-serif" font-weight="600" font-size="10" fill="#7f8c8d" text-anchor="middle">S.A.</text>
+                    </svg>
+                `,
+                whyText: "Administra el contrato que autoriza la operación de los productos SUPER ASTRO y BETPLAY. Verifican el cumplimiento contractual, parámetros del sistema y comercialización de los productos.",
+                attendedBy: "Cumplimiento y Jefe de Juegos de Suerte y Azar (JSA)",
+                attendedBadges: ["Cumplimiento", "Jefe JSA"],
+                location: "Sala de Juntas o Puntos de Atención",
+                products: ["Super Astro", "BetPlay"],
+                protocolAdmin: "Recepción solicita identificación. Notifica a Cumplimiento quien atiende en conjunto con el Jefe de Juegos de Suerte y Azar.",
+                protocolPoint: "Punto de atención notifica a Cumplimiento/Jurídico para validar identidad antes de proceder.",
+                tags: ["Super Astro", "BetPlay", "Aliado Operativo"]
+            },
+            {
+                id: "superservicios_narino",
+                name: "Súperservicios de Nariño S.A.S.",
+                fullName: "Súperservicios de Nariño S.A.S. (Concesionario Autorizado)",
+                category: "operador",
+                typeLabel: "Operador Concesionario",
+                badgeColor: "bg-emerald-100 text-emerald-900 border-emerald-300",
+                logoSvg: `
+                    <svg class="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(30, 20)">
+                            <circle cx="25" cy="25" r="18" fill="#f39c12"/>
+                            <circle cx="55" cy="25" r="18" fill="#003893"/>
+                            <circle cx="85" cy="25" r="18" fill="#2ecc71"/>
+                        </g>
+                        <text x="100" y="82" font-family="'Inter', sans-serif" font-weight="900" font-size="16" fill="#002d72" text-anchor="middle">Superservicios</text>
+                        <text x="100" y="100" font-family="'Inter', sans-serif" font-weight="700" font-size="12" fill="#002d72" text-anchor="middle">de Nariño S.A.</text>
+                    </svg>
+                `,
+                whyText: "Empresa autorizada y tenedora de la concesión en Sucre para operar las apuestas permanentes. En caso de requerimientos contractuales u operativos, son atendidos directamente por el Supervisor del Contrato.",
+                attendedBy: "Súperservicios de Nariño S.A.S. a través del Supervisor del contrato",
+                attendedBadges: ["Supervisor de Contrato"],
+                location: "Sala de Juntas o Puntos de Atención",
+                protocolAdmin: "Recepción valida funcionarios, informa a Jurídico o Cumplimiento quienes redirigen la visita directamente al Supervisor del Contrato.",
+                protocolPoint: "Auxiliar/Asesor notifica a Cumplimiento/Jurídico para validar e inmediatamente canaliza con el Supervisor del Contrato.",
+                tags: ["Concesión Apuestas", "Supervisor Contrato"]
+            }
+        ];
+
+        // Global State for visits
+        let visitsState = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderEntityGrid(entitiesData);
+            populateEntityDropdowns();
+            renderVisitsTable();
+            initTypeChart();
+        });
+
+        // Filter entities by category
+        function filterEntities(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.tab === category) {
+                    btn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                } else {
+                    btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                }
+            });
+
+            if (category === 'all') {
+                renderEntityGrid(entitiesData);
+            } else {
+                const filtered = entitiesData.filter(e => e.category === category);
+                renderEntityGrid(filtered);
+            }
+        }
+
+        // Live Search Handler
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const filtered = entitiesData.filter(e => 
+                e.name.toLowerCase().includes(query) ||
+                e.fullName.toLowerCase().includes(query) ||
+                e.whyText.toLowerCase().includes(query) ||
+                e.attendedBy.toLowerCase().includes(query) ||
+                e.tags.some(t => t.toLowerCase().includes(query))
+            );
+            renderEntityGrid(filtered);
+        }
+
+        // Render Entity Cards Grid with SVG logos
+        function renderEntityGrid(dataList) {
+            const container = document.getElementById('entity-grid');
+            container.innerHTML = '';
+
+            if (dataList.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-8 text-center bg-white rounded-2xl border border-slate-200">
+                        <i class="fa-solid fa-magnifying-glass text-slate-300 text-3xl mb-2"></i>
+                        <p class="text-xs font-semibold text-slate-500">No se encontraron entidades con el criterio buscado.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            dataList.forEach(entity => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden";
+                card.onclick = () => openEntityModal(entity.id);
+
+                const badgesHtml = entity.attendedBadges.map(b => 
+                    `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">${b}</span>`
+                ).join(' ');
+
+                card.innerHTML = `
+                    <div class="absolute top-0 right-0 w-2 h-full bg-slate-200 group-hover:bg-emerald-500 transition-all"></div>
+                    
+                    <div>
+                        <!-- Header with Category & SVG Logo -->
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-14 h-14 rounded-xl bg-slate-50 border border-slate-200 p-1 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform overflow-hidden">
+                                    ${entity.logoSvg}
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-sm text-slate-800 group-hover:text-emerald-700 transition-colors leading-tight">${entity.name}</h3>
+                                    <span class="inline-block px-2 py-0.5 rounded text-[9px] font-bold ${entity.badgeColor} mt-1">
+                                        ${entity.typeLabel}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Snippet text -->
+                        <p class="text-xs text-slate-600 line-clamp-2 mb-3 leading-relaxed">
+                            ${entity.whyText}
+                        </p>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 space-y-2">
+                        <div class="flex flex-wrap gap-1 items-center">
+                            <span class="text-[10px] font-bold text-slate-400 mr-1">Atiende:</span>
+                            ${badgesHtml}
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] pt-1">
+                            <span class="text-slate-500 flex items-center">
+                                <i class="fa-solid fa-location-dot text-rose-500 mr-1 text-[10px]"></i>
+                                ${entity.location}
+                            </span>
+                            <span class="font-bold text-emerald-600 flex items-center group-hover:translate-x-1 transition-transform">
+                                Ver Protocolo <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+                            </span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Open Entity Detail Modal
+        function openEntityModal(entityId) {
+            const entity = entitiesData.find(e => e.id === entityId);
+            if (!entity) return;
+
+            document.getElementById('form-entity-id').value = entity.id;
+            document.getElementById('modal-title').innerText = entity.fullName;
+            document.getElementById('modal-subtitle').innerText = entity.name;
+            document.getElementById('modal-badge-category').innerText = entity.typeLabel;
+            document.getElementById('modal-why-text').innerText = entity.whyText;
+            document.getElementById('modal-location').innerHTML = `<i class="fa-solid fa-door-open text-emerald-600 mr-2"></i> ${entity.location}`;
+            
+            // Attended by
+            document.getElementById('modal-attended-by').innerHTML = `
+                <i class="fa-solid fa-user-check text-blue-600 mr-2"></i> ${entity.attendedBy}
+            `;
+
+            // Logo SVG
+            document.getElementById('modal-logo-box').innerHTML = entity.logoSvg;
+
+            // Products list if any
+            const productsContainer = document.getElementById('modal-products-container');
+            const productsList = document.getElementById('modal-products-list');
+            if (entity.products && entity.products.length > 0) {
+                productsContainer.classList.remove('hidden');
+                productsList.innerHTML = entity.products.map(p => 
+                    `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-medium border border-emerald-200/60 block w-full"><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i>${p}</span>`
+                ).join('');
+            } else {
+                productsContainer.classList.add('hidden');
+            }
+
+            // Render Steps
+            const stepsBox = document.getElementById('modal-protocol-steps');
+            stepsBox.innerHTML = `
+                <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-sm space-y-2">
+                    <div class="flex items-start space-x-2">
+                        <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">A</span>
+                        <div>
+                            <strong class="text-xs text-slate-800 block">Atención en Sede Administrativa:</strong>
+                            <p class="text-xs text-slate-600 leading-relaxed mt-0.5">${entity.protocolAdmin}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-sm space-y-2">
+                    <div class="flex items-start space-x-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">B</span>
+                        <div>
+                            <strong class="text-xs text-slate-800 block">Atención en Puntos de Atención (Red Comercial):</strong>
+                            <p class="text-xs text-slate-600 leading-relaxed mt-0.5">${entity.protocolPoint}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Set default date to today
+            document.getElementById('form-visit-date').valueAsDate = new Date();
+
+            document.getElementById('entity-modal').classList.remove('hidden');
+        }
+
+        function closeEntityModal() {
+            document.getElementById('entity-modal').classList.add('hidden');
+        }
+
+        // Populate dropdowns in modals
+        function populateEntityDropdowns() {
+            const select = document.getElementById('gen-visit-entity');
+            select.innerHTML = entitiesData.map(e => `<option value="${e.id}">${e.name} - ${e.fullName}</option>`).join('');
+        }
+
+        function openNewVisitModal() {
+            document.getElementById('gen-visit-date').valueAsDate = new Date();
+            document.getElementById('new-visit-modal').classList.remove('hidden');
+        }
+
+        function closeNewVisitModal() {
+            document.getElementById('new-visit-modal').classList.add('hidden');
+        }
+
+        // Handle upload from entity detail modal
+        function handleDirectEntityUpload(e) {
+            e.preventDefault();
+            const entityId = document.getElementById('form-entity-id').value;
+            const entity = entitiesData.find(item => item.id === entityId);
+
+            const fileInput = document.getElementById('form-visit-file');
+            const fileName = fileInput.files[0] ? fileInput.files[0].name : "Checklist_Visita.pdf";
+
+            const newVisit = {
+                id: Date.now(),
+                entityId: entity.id,
+                entityName: entity.name,
+                date: document.getElementById('form-visit-date').value,
+                location: document.getElementById('form-visit-location').value,
+                attendedBy: entity.attendedBy,
+                status: document.getElementById('form-visit-status').value,
+                fileName: fileName,
+                notes: document.getElementById('form-visit-notes').value || "Visita procesada con checklist cargado."
+            };
+
+            visitsState.unshift(newVisit);
+            renderVisitsTable();
+            closeEntityModal();
+            showToast("Checklist y visita registrados exitosamente", "success");
+            
+            // Reset form
+            document.getElementById('entity-upload-form').reset();
+        }
+
+        // Handle upload from general modal
+        function handleGeneralVisitUpload(e) {
+            e.preventDefault();
+            const entityId = document.getElementById('gen-visit-entity').value;
+            const entity = entitiesData.find(item => item.id === entityId);
+
+            const fileInput = document.getElementById('gen-visit-file');
+            const fileName = fileInput.files[0] ? fileInput.files[0].name : "Checklist_Visita.pdf";
+
+            const newVisit = {
+                id: Date.now(),
+                entityId: entity.id,
+                entityName: entity.name,
+                date: document.getElementById('gen-visit-date').value,
+                location: document.getElementById('gen-visit-location').value,
+                attendedBy: document.getElementById('gen-visit-attended').value || entity.attendedBy,
+                status: document.getElementById('gen-visit-status').value,
+                fileName: fileName,
+                notes: document.getElementById('gen-visit-notes').value || "Registro manual de visita."
+            };
+
+            visitsState.unshift(newVisit);
+            renderVisitsTable();
+            closeNewVisitModal();
+            showToast("Registro de visita guardado correctamente", "success");
+        }
+
+        // Render Visits History Table
+        function renderVisitsTable() {
+            const tbody = document.getElementById('visits-table-body');
+            const emptyState = document.getElementById('visits-empty-state');
+            document.getElementById('stat-total-visits').innerText = visitsState.length;
+
+            if (visitsState.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = visitsState.map(v => {
+                let statusBadge = "bg-slate-100 text-slate-700";
+                if (v.status === 'Conforme') statusBadge = "bg-emerald-100 text-emerald-800 border border-emerald-200";
+                if (v.status === 'Con Observaciones') statusBadge = "bg-amber-100 text-amber-800 border border-amber-200";
+                if (v.status === 'En Curso') statusBadge = "bg-blue-100 text-blue-800 border border-blue-200";
+                if (v.status === 'Programada') statusBadge = "bg-purple-100 text-purple-800 border border-purple-200";
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3 px-4 font-semibold text-slate-800">${v.date}</td>
+                        <td class="py-3 px-4 font-bold text-emerald-700">${v.entityName}</td>
+                        <td class="py-3 px-4">${v.location}</td>
+                        <td class="py-3 px-4 text-slate-600">${v.attendedBy}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusBadge}">
+                                ${v.status}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center text-xs text-slate-700 bg-slate-100 px-2 py-1 rounded border border-slate-200 max-w-[180px] truncate" title="${v.fileName}">
+                                <i class="fa-solid fa-file-pdf text-rose-500 mr-1.5 flex-shrink-0"></i>
+                                <span class="truncate">${v.fileName}</span>
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="downloadSimulatedFile('${v.fileName}')" class="text-slate-500 hover:text-emerald-600 p-1 rounded transition-colors" title="Descargar Soporte">
+                                <i class="fa-solid fa-download"></i>
+                            </button>
+                            <button onclick="deleteVisitRecord(${v.id})" class="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors" title="Eliminar">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function downloadSimulatedFile(fileName) {
+            showToast(`Descargando documento de soporte: ${fileName}`, "info");
+        }
+
+        function deleteVisitRecord(id) {
+            visitsState = visitsState.filter(v => v.id !== id);
+            renderVisitsTable();
+            showToast("Registro de visita eliminado", "info");
+        }
+
+        // Export Report
+        function exportVisitReport() {
+            if (visitsState.length === 0) {
+                showToast("No hay registros de visitas para exportar.", "error");
+                return;
+            }
+            window.print();
+        }
+
+        // Chart Initialization
+        function initTypeChart() {
+            const ctx = document.getElementById('typeChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Entes Estatales', 'Entes / Concesión JSA', 'Aliados / Operadores'],
+                    datasets: [{
+                        data: [4, 3, 3],
+                        backgroundColor: ['#2563eb', '#16a34a', '#d97706'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 10 }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // Notification Toast Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bg = "bg-slate-900 text-white";
+            let icon = "fa-circle-check text-emerald-400";
+            if (type === 'error') {
+                bg = "bg-rose-900 text-white";
+                icon = "fa-triangle-exclamation text-rose-300";
+            } else if (type === 'info') {
+                bg = "bg-blue-900 text-white";
+                icon = "fa-circle-info text-blue-300";
+            }
+
+            toast.className = `${bg} pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center space-x-2 animate-fade-in border border-white/10`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'transition-opacity');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
